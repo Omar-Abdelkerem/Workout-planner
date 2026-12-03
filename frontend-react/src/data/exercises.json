@@ -3,7 +3,11 @@
     "id": 1,
     "name": "Barbell Bench Press",
     "muscleGroup": "Chest",
-    "targetMuscles": ["Chest", "Shoulders", "Triceps"],
+    "targetMuscles": [
+      "Chest",
+      "Shoulders",
+      "Triceps"
+    ],
     "equipment": "Barbell",
     "difficulty": "Intermediate",
     "steps": [
@@ -22,7 +26,11 @@
     "id": 2,
     "name": "Barbell Squat",
     "muscleGroup": "Legs",
-    "targetMuscles": ["Quads", "Glutes", "Hamstrings"],
+    "targetMuscles": [
+      "Quads",
+      "Glutes",
+      "Hamstrings"
+    ],
     "equipment": "Barbell",
     "difficulty": "Intermediate",
     "steps": [
@@ -41,7 +49,11 @@
     "id": 3,
     "name": "Pull-Up",
     "muscleGroup": "Back",
-    "targetMuscles": ["Lats", "Biceps", "Upper Back"],
+    "targetMuscles": [
+      "Lats",
+      "Biceps",
+      "Upper Back"
+    ],
     "equipment": "Pull-up bar",
     "difficulty": "Advanced",
     "steps": [
@@ -60,7 +72,11 @@
     "id": 4,
     "name": "Plank",
     "muscleGroup": "Core",
-    "targetMuscles": ["Abs", "Obliques", "Lower Back"],
+    "targetMuscles": [
+      "Abs",
+      "Obliques",
+      "Lower Back"
+    ],
     "equipment": "Bodyweight",
     "difficulty": "Beginner",
     "steps": [

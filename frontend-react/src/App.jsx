@@ -7,7 +7,10 @@ import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ExerciseLibrary from "./pages/ExerciseLibrary";
 import ExerciseDetails from "./pages/ExerciseDetails";
+import RoutineBuilder from "./pages/RoutineBuilder";
+import ActiveWorkout from "./pages/ActiveWorkout";
 import NotFound from "./pages/NotFound";
 
 function App() {
@@ -39,7 +42,10 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/exercises" element={<ExerciseLibrary />} />
           <Route path="/exercises/:id" element={<ExerciseDetails />} />
+          <Route path="/routines" element={<RoutineBuilder />} />
+          <Route path="/workout" element={<ActiveWorkout />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

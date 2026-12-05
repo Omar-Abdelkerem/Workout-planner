@@ -51,3 +51,65 @@ The compiled CSS output is committed to [`frontend/dist/output.css`](file:///mnt
 - **Figma AI Prompts**: [`docs/figma-prompt.md`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/figma-prompt.md)
 - **Figma Links Index**: [`docs/figma-link.md`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/figma-link.md)
 - **Lighthouse / Axe Audit Artifacts**: [`docs/lighthouse/`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/lighthouse/)
+
+---
+
+## Phase 3: Core React Components (SPA)
+
+The static Phase 2 prototype has been migrated into a responsive React Single Page Application (SPA) inside `frontend-react/`, built with **Vite**, **React**, **React Router**, **Recharts**, and locally installed **Tailwind CSS v4** (no CDN).
+
+### Local Setup Instructions
+```bash
+# Navigate to the React app directory
+cd frontend-react
+
+# Install dependencies
+npm install
+
+# Start the local development server
+npm run dev
+
+# Build for production
+npm run build
+```
+
+### Implemented Pages & Routes
+| Route | Page Component | Key Features |
+| :--- | :--- | :--- |
+| `/` | `Landing.jsx` | Hero section, key features grid, navigation to Dashboard/Login/Register |
+| `/dashboard` | `Dashboard.jsx` | Reactive summary cards (`StatCard`), Recharts BarChart & PieChart, quick workout logger synced via `localStorage` |
+| `/exercises` | `ExerciseLibrary.jsx` | Real-time search, muscle category filters, difficulty filter, sorting, and Add/Edit/Delete exercises (`localStorage`) |
+| `/exercises/:id` | `ExerciseDetails.jsx` | Dynamic route parameter (`:id`), exercise steps, safety tips, and "Add to Custom Routine" modal with validation |
+| `/routines` | `RoutineBuilder.jsx` | Controlled routine form with client-side validation, exercise ordering, saved routines CRUD (`localStorage`), and Start Workout launch |
+| `/workout` | `ActiveWorkout.jsx` | Live elapsed timer, interactive set tables (weight/reps/done), live volume & calorie stats, `RestTimer`, and Finish Workout saving to `workoutHistory` |
+| `/profile` | `Profile.jsx` | Editable user stats with live BMI calculation, workout history list, and CSV export |
+| `/login` & `/register` | `Login.jsx`, `Register.jsx` | Controlled auth forms with client-side validation and error messages |
+| `*` | `NotFound.jsx` | Fallback 404 Not Found page |
+
+### Component Structure (`frontend-react/src/`)
+```text
+src/
+├── components/
+│   ├── Navbar.jsx        # Responsive header, <NavLink> active states, mobile drawer, dark mode toggle
+│   ├── Footer.jsx        # Shared footer
+│   ├── StatCard.jsx      # Reusable metric card (Dashboard & Active Workout)
+│   ├── ExerciseCard.jsx  # Reusable exercise item card (Exercise Library)
+│   ├── RoutineCard.jsx   # Reusable saved routine card (Routine Builder)
+│   └── RestTimer.jsx     # Interactive countdown rest timer widget
+├── data/
+│   └── exercises.json    # Structured mock exercise dataset
+├── pages/
+│   ├── Landing.jsx
+│   ├── Dashboard.jsx
+│   ├── ExerciseLibrary.jsx
+│   ├── ExerciseDetails.jsx
+│   ├── RoutineBuilder.jsx
+│   ├── ActiveWorkout.jsx
+│   ├── Profile.jsx
+│   ├── Login.jsx
+│   ├── Register.jsx
+│   └── NotFound.jsx
+├── App.jsx               # Client-side routing and dark mode persistence
+└── main.jsx              # BrowserRouter entry point
+```
+

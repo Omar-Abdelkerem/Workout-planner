@@ -37,6 +37,12 @@ export default function Navbar({ darkMode, setDarkMode }) {
                     <NavLink to="/exercises" className={navLinkClass}>
                         Exercises
                     </NavLink>
+                    <NavLink to="/routines" className={navLinkClass}>
+                        Routines
+                    </NavLink>
+                    <NavLink to="/workout" className={navLinkClass}>
+                        Active Workout
+                    </NavLink>
                     <NavLink to="/profile" className={navLinkClass}>
                         Profile
                     </NavLink>
@@ -74,6 +80,12 @@ export default function Navbar({ darkMode, setDarkMode }) {
                     </NavLink>
                     <NavLink to="/exercises" onClick={() => setMenuOpen(false)} className={navLinkClass}>
                         Exercises
+                    </NavLink>
+                    <NavLink to="/routines" onClick={() => setMenuOpen(false)} className={navLinkClass}>
+                        Routines
+                    </NavLink>
+                    <NavLink to="/workout" onClick={() => setMenuOpen(false)} className={navLinkClass}>
+                        Active Workout
                     </NavLink>
                     <NavLink to="/profile" onClick={() => setMenuOpen(false)} className={navLinkClass}>
                         Profile

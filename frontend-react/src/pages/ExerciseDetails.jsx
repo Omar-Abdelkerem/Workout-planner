@@ -4,7 +4,8 @@ import exercises from '../data/exercises.json'
 
 function ExerciseDetails() {
   const { id } = useParams()
-  const exercise = exercises.find((item) => item.id === Number(id))
+  const allExercises = JSON.parse(localStorage.getItem('exercisesList') || 'null') || exercises
+  const exercise = allExercises.find((item) => item.id === Number(id))
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [sets, setSets] = useState('')

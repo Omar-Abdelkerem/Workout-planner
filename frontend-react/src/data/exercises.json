@@ -1,0 +1,94 @@
+[
+  {
+    "id": 1,
+    "name": "Barbell Bench Press",
+    "muscleGroup": "Chest",
+    "targetMuscles": [
+      "Chest",
+      "Shoulders",
+      "Triceps"
+    ],
+    "equipment": "Barbell",
+    "difficulty": "Intermediate",
+    "steps": [
+      "Lie back on a flat bench.",
+      "Use a medium-width grip.",
+      "Lower the bar to your chest.",
+      "Push bar back up."
+    ],
+    "tips": [
+      "Keep feet flat on floor.",
+      "Use a spotter.",
+      "Do not bounce the bar."
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Barbell Squat",
+    "muscleGroup": "Legs",
+    "targetMuscles": [
+      "Quads",
+      "Glutes",
+      "Hamstrings"
+    ],
+    "equipment": "Barbell",
+    "difficulty": "Intermediate",
+    "steps": [
+      "Place the bar across your upper back.",
+      "Stand with feet shoulder-width apart.",
+      "Lower your hips until thighs are parallel to the floor.",
+      "Drive through your heels to stand up."
+    ],
+    "tips": [
+      "Keep your chest up.",
+      "Do not let your knees cave inward.",
+      "Use safety bars in the rack."
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Pull-Up",
+    "muscleGroup": "Back",
+    "targetMuscles": [
+      "Lats",
+      "Biceps",
+      "Upper Back"
+    ],
+    "equipment": "Pull-up bar",
+    "difficulty": "Advanced",
+    "steps": [
+      "Grip the bar slightly wider than shoulder width.",
+      "Hang with arms fully extended.",
+      "Pull your chin above the bar.",
+      "Lower yourself back down slowly."
+    ],
+    "tips": [
+      "Avoid swinging your body.",
+      "Control the lowering phase.",
+      "Use a band for assistance if needed."
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Plank",
+    "muscleGroup": "Core",
+    "targetMuscles": [
+      "Abs",
+      "Obliques",
+      "Lower Back"
+    ],
+    "equipment": "Bodyweight",
+    "difficulty": "Beginner",
+    "steps": [
+      "Rest on your forearms and toes.",
+      "Keep your body in a straight line.",
+      "Tighten your core and glutes.",
+      "Hold the position."
+    ],
+    "tips": [
+      "Do not let your hips sag.",
+      "Breathe steadily.",
+      "Stop if you feel lower back pain."
+    ]
+  }
+]

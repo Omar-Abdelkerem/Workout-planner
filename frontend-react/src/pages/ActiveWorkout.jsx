@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import StatCard from "../components/StatCard";
 import RestTimer from "../components/RestTimer";
 import LoadingSpinner from "../components/LoadingSpinner";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 import { getRoutines } from "../services/routineService";
 import { createWorkout } from "../services/workoutService";
 
@@ -43,7 +44,7 @@ export default function ActiveWorkout() {
     const navigate = useNavigate();
 
     const [routines, setRoutines] = useState([]);
-    const [routine, setRoutine] = useState(null);
+    const [routine, setRoutine] = useLocalStorage("activeRoutine", null);
     const [exerciseLogs, setExerciseLogs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -57,19 +58,14 @@ export default function ActiveWorkout() {
             const apiRoutines = await getRoutines();
             setRoutines(apiRoutines);
 
-            const saved = localStorage.getItem("activeRoutine");
-            const selected = saved
-                ? JSON.parse(saved)
-                : apiRoutines[0] || FALLBACK_ROUTINE;
-
+            const selected = routine || apiRoutines[0] || FALLBACK_ROUTINE;
             setRoutine(selected);
             setExerciseLogs(buildInitialExercises(selected));
         } catch (err) {
             setError(
                 err.message || "Could not load routines from the mock API server."
             );
-            const saved = localStorage.getItem("activeRoutine");
-            const fallback = saved ? JSON.parse(saved) : FALLBACK_ROUTINE;
+            const fallback = routine || FALLBACK_ROUTINE;
             setRoutine(fallback);
             setExerciseLogs(buildInitialExercises(fallback));
         } finally {
@@ -100,7 +96,6 @@ export default function ActiveWorkout() {
         if (!chosen) return;
         setRoutine(chosen);
         setExerciseLogs(buildInitialExercises(chosen));
-        localStorage.setItem("activeRoutine", JSON.stringify(chosen));
         setElapsedSeconds(0);
     };
 

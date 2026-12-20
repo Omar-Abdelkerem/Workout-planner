@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import LoadingSpinner from "./components/LoadingSpinner";
 import QuickSearchModal from "./components/QuickSearchModal";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const Landing = lazy(() => import("./pages/Landing"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -46,14 +47,49 @@ function App() {
         <Suspense fallback={<LoadingSpinner message="Loading page..." />}>
           <Routes>
             <Route path="/" element={<Landing />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/profile" element={<Profile />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/exercises" element={<ExerciseLibrary />} />
-            <Route path="/exercises/:id" element={<ExerciseDetails />} />
-            <Route path="/routines" element={<RoutineBuilder />} />
-            <Route path="/workout" element={<ActiveWorkout />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/exercises/:id"
+              element={
+                <ProtectedRoute>
+                  <ExerciseDetails />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/routines"
+              element={
+                <ProtectedRoute>
+                  <RoutineBuilder />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/workout"
+              element={
+                <ProtectedRoute>
+                  <ActiveWorkout />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

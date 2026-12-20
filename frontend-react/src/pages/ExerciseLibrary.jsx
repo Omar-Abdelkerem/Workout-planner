@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import ExerciseCard from "../components/ExerciseCard";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ConfirmModal from "../components/ConfirmModal";
+import Toast from "../components/Toast";
+import { useDebounce } from "../hooks/useDebounce";
 import {
     getExercises,
     createExercise,
@@ -13,18 +16,28 @@ const CATEGORIES = ["All", "Chest", "Back", "Legs", "Core", "Shoulders", "Arms"]
 const DIFFICULTIES = ["All", "Beginner", "Intermediate", "Advanced"];
 
 export default function ExerciseLibrary() {
+    const [searchParams, setSearchParams] = useSearchParams();
+
     const [exercises, setExercises] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [saving, setSaving] = useState(false);
-    const [statusMessage, setStatusMessage] = useState("");
+    const [toast, setToast] = useState(null);
 
-    // Search, filter, and sort state
-    const [search, setSearch] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState("All");
-    const [selectedDifficulty, setSelectedDifficulty] = useState("All");
-    const [selectedEquipment, setSelectedEquipment] = useState("All");
-    const [sortBy, setSortBy] = useState("name-asc");
+    // Search, filter, and sort state initialized from URL query params
+    const [search, setSearch] = useState(() => searchParams.get("q") || "");
+    const [selectedCategory, setSelectedCategory] = useState(
+        () => searchParams.get("category") || "All"
+    );
+    const [selectedDifficulty, setSelectedDifficulty] = useState(
+        () => searchParams.get("difficulty") || "All"
+    );
+    const [selectedEquipment, setSelectedEquipment] = useState(
+        () => searchParams.get("equipment") || "All"
+    );
+    const [sortBy, setSortBy] = useState(() => searchParams.get("sort") || "name-asc");
+
+    // Debounced search query (waits 300ms after typing stops)
+    const debouncedSearch = useDebounce(search, 300);
 
     // Add / Edit form state
     const [showForm, setShowForm] = useState(false);
@@ -37,7 +50,6 @@ export default function ExerciseLibrary() {
 
     // Delete confirmation modal state
     const [exerciseToDelete, setExerciseToDelete] = useState(null);
-    const [deleting, setDeleting] = useState(false);
 
     const fetchExercises = async () => {
         try {
@@ -46,7 +58,8 @@ export default function ExerciseLibrary() {
             localStorage.setItem("exercisesList", JSON.stringify(data));
         } catch (err) {
             setError(
-                err.message || "Could not load exercises. Make sure the mock API server is running on port 3001."
+                err.message ||
+                    "Could not load exercises. Make sure the mock API server is running on port 3001."
             );
         } finally {
             setLoading(false);
@@ -63,6 +76,25 @@ export default function ExerciseLibrary() {
         fetchExercises();
     }, []);
 
+    // Keep active filters and search synced in the browser URL
+    useEffect(() => {
+        const nextParams = {};
+        if (debouncedSearch.trim()) nextParams.q = debouncedSearch.trim();
+        if (selectedCategory !== "All") nextParams.category = selectedCategory;
+        if (selectedDifficulty !== "All") nextParams.difficulty = selectedDifficulty;
+        if (selectedEquipment !== "All") nextParams.equipment = selectedEquipment;
+        if (sortBy !== "name-asc") nextParams.sort = sortBy;
+
+        setSearchParams(nextParams, { replace: true });
+    }, [
+        debouncedSearch,
+        selectedCategory,
+        selectedDifficulty,
+        selectedEquipment,
+        sortBy,
+        setSearchParams,
+    ]);
+
     const equipmentOptions = [
         "All",
         ...Array.from(new Set(exercises.map((ex) => ex.equipment).filter(Boolean))),
@@ -75,7 +107,6 @@ export default function ExerciseLibrary() {
         setEquipment("Barbell");
         setDifficulty("Intermediate");
         setFormErrors({});
-        setStatusMessage("");
         setShowForm(true);
     };
 
@@ -86,7 +117,6 @@ export default function ExerciseLibrary() {
         setEquipment(exercise.equipment);
         setDifficulty(exercise.difficulty);
         setFormErrors({});
-        setStatusMessage("");
         setShowForm(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -96,22 +126,29 @@ export default function ExerciseLibrary() {
         if (target) setExerciseToDelete(target);
     };
 
+    // Optimistic Delete with automatic rollback on API failure
     const handleConfirmDelete = async () => {
         if (!exerciseToDelete) return;
-        setDeleting(true);
-        setError("");
+
+        const target = exerciseToDelete;
+        const previousExercises = exercises;
+        const optimisticList = exercises.filter((ex) => ex.id !== target.id);
+
+        setExerciseToDelete(null);
+        setExercises(optimisticList);
+        localStorage.setItem("exercisesList", JSON.stringify(optimisticList));
+
         try {
-            await deleteExercise(exerciseToDelete.id);
-            const updated = exercises.filter((ex) => ex.id !== exerciseToDelete.id);
-            setExercises(updated);
-            localStorage.setItem("exercisesList", JSON.stringify(updated));
-            setStatusMessage(`Deleted "${exerciseToDelete.name}".`);
-            setExerciseToDelete(null);
-        } catch (err) {
-            setError(err.message || "Failed to delete exercise. Please try again.");
-            setExerciseToDelete(null);
-        } finally {
-            setDeleting(false);
+            await deleteExercise(target.id);
+            setToast({ type: "success", message: `Deleted "${target.name}".` });
+        } catch {
+            // Roll back UI to previous state if the API fails
+            setExercises(previousExercises);
+            localStorage.setItem("exercisesList", JSON.stringify(previousExercises));
+            setToast({
+                type: "error",
+                message: `Failed to delete "${target.name}" — change rolled back.`,
+            });
         }
     };
 
@@ -129,51 +166,80 @@ export default function ExerciseLibrary() {
         return newErrors;
     };
 
+    // Optimistic Create / Update with automatic rollback on API failure
     const handleFormSubmit = async (e) => {
         e.preventDefault();
         const newErrors = validateForm();
         setFormErrors(newErrors);
         if (Object.keys(newErrors).length > 0) return;
 
-        setSaving(true);
-        setError("");
-        try {
-            if (editingExercise) {
-                const updatedPayload = {
-                    ...editingExercise,
-                    name: name.trim(),
-                    muscleGroup,
-                    equipment: equipment.trim(),
-                    difficulty,
-                };
-                const saved = await updateExercise(editingExercise.id, updatedPayload);
-                const nextList = exercises.map((ex) => (ex.id === saved.id ? saved : ex));
-                setExercises(nextList);
-                localStorage.setItem("exercisesList", JSON.stringify(nextList));
-                setStatusMessage(`Updated "${saved.name}".`);
-            } else {
-                const newPayload = {
-                    name: name.trim(),
-                    muscleGroup,
-                    targetMuscles: [muscleGroup],
-                    equipment: equipment.trim(),
-                    difficulty,
-                    steps: ["Warm up before starting.", "Perform controlled reps with proper form."],
-                    tips: ["Keep your core engaged and breathe steadily."],
-                };
-                const created = await createExercise(newPayload);
-                const nextList = [created, ...exercises];
-                setExercises(nextList);
-                localStorage.setItem("exercisesList", JSON.stringify(nextList));
-                setStatusMessage(`Added "${created.name}" to the library.`);
-            }
+        const previousExercises = exercises;
 
+        if (editingExercise) {
+            const updatedPayload = {
+                ...editingExercise,
+                name: name.trim(),
+                muscleGroup,
+                equipment: equipment.trim(),
+                difficulty,
+            };
+
+            const optimisticList = exercises.map((ex) =>
+                ex.id === editingExercise.id ? updatedPayload : ex
+            );
+            setExercises(optimisticList);
+            localStorage.setItem("exercisesList", JSON.stringify(optimisticList));
             setShowForm(false);
             setEditingExercise(null);
-        } catch (err) {
-            setError(err.message || "Could not save exercise. Please check the mock API server.");
-        } finally {
-            setSaving(false);
+
+            try {
+                const saved = await updateExercise(updatedPayload.id, updatedPayload);
+                setExercises((current) =>
+                    current.map((ex) => (ex.id === saved.id ? saved : ex))
+                );
+                setToast({ type: "success", message: `Updated "${saved.name}".` });
+            } catch {
+                setExercises(previousExercises);
+                localStorage.setItem("exercisesList", JSON.stringify(previousExercises));
+                setToast({
+                    type: "error",
+                    message: `Failed to update "${updatedPayload.name}" — change rolled back.`,
+                });
+            }
+        } else {
+            const tempId = Date.now();
+            const newPayload = {
+                name: name.trim(),
+                muscleGroup,
+                targetMuscles: [muscleGroup],
+                equipment: equipment.trim(),
+                difficulty,
+                steps: ["Warm up before starting.", "Perform controlled reps with proper form."],
+                tips: ["Keep your core engaged and breathe steadily."],
+            };
+
+            const optimisticItem = { id: tempId, ...newPayload };
+            const optimisticList = [optimisticItem, ...exercises];
+            setExercises(optimisticList);
+            localStorage.setItem("exercisesList", JSON.stringify(optimisticList));
+            setShowForm(false);
+
+            try {
+                const created = await createExercise(newPayload);
+                setExercises((current) => {
+                    const synced = current.map((ex) => (ex.id === tempId ? created : ex));
+                    localStorage.setItem("exercisesList", JSON.stringify(synced));
+                    return synced;
+                });
+                setToast({ type: "success", message: `Added "${created.name}" to the library.` });
+            } catch {
+                setExercises(previousExercises);
+                localStorage.setItem("exercisesList", JSON.stringify(previousExercises));
+                setToast({
+                    type: "error",
+                    message: `Failed to add "${newPayload.name}" — change rolled back.`,
+                });
+            }
         }
     };
 
@@ -187,14 +253,17 @@ export default function ExerciseLibrary() {
 
     const filteredExercises = exercises
         .filter((ex) => {
-            const query = search.toLowerCase();
+            const query = debouncedSearch.toLowerCase();
             const matchesSearch =
                 ex.name.toLowerCase().includes(query) ||
                 ex.muscleGroup.toLowerCase().includes(query) ||
                 ex.equipment.toLowerCase().includes(query);
-            const matchesCategory = selectedCategory === "All" || ex.muscleGroup === selectedCategory;
-            const matchesDifficulty = selectedDifficulty === "All" || ex.difficulty === selectedDifficulty;
-            const matchesEquipment = selectedEquipment === "All" || ex.equipment === selectedEquipment;
+            const matchesCategory =
+                selectedCategory === "All" || ex.muscleGroup === selectedCategory;
+            const matchesDifficulty =
+                selectedDifficulty === "All" || ex.difficulty === selectedDifficulty;
+            const matchesEquipment =
+                selectedEquipment === "All" || ex.equipment === selectedEquipment;
             return matchesSearch && matchesCategory && matchesDifficulty && matchesEquipment;
         })
         .sort((a, b) => {
@@ -211,7 +280,7 @@ export default function ExerciseLibrary() {
                         Exercise Library
                     </h1>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Search, filter, sort, and manage exercises via the mock REST API.
+                        Search, filter, sort, and manage exercises. Active filters stay synced in the URL.
                     </p>
                 </div>
 
@@ -223,23 +292,6 @@ export default function ExerciseLibrary() {
                     + Add Exercise
                 </button>
             </div>
-
-            {statusMessage && (
-                <div
-                    role="status"
-                    className="bg-green-100 dark:bg-green-900 text-green-900 dark:text-green-100 px-4 py-3 rounded-xl text-sm font-medium flex justify-between items-center"
-                >
-                    <span>{statusMessage}</span>
-                    <button
-                        type="button"
-                        onClick={() => setStatusMessage("")}
-                        aria-label="Dismiss message"
-                        className="font-bold px-2"
-                    >
-                        ✕
-                    </button>
-                </div>
-            )}
 
             {error && (
                 <div
@@ -349,7 +401,6 @@ export default function ExerciseLibrary() {
                     <div className="flex justify-end gap-2">
                         <button
                             type="button"
-                            disabled={saving}
                             onClick={() => setShowForm(false)}
                             className="bg-gray-400 hover:bg-gray-500 text-black dark:bg-gray-700 dark:text-white px-4 py-2 rounded-full text-xs font-semibold transition"
                         >
@@ -357,10 +408,9 @@ export default function ExerciseLibrary() {
                         </button>
                         <button
                             type="submit"
-                            disabled={saving}
-                            className="bg-gray-800 hover:bg-black text-white dark:bg-gray-200 dark:text-black px-5 py-2 rounded-full text-xs font-semibold transition disabled:opacity-50"
+                            className="bg-gray-800 hover:bg-black text-white dark:bg-gray-200 dark:text-black px-5 py-2 rounded-full text-xs font-semibold transition"
                         >
-                            {saving ? "Saving..." : editingExercise ? "Update" : "Add"}
+                            {editingExercise ? "Update" : "Add"}
                         </button>
                     </div>
                 </form>
@@ -469,10 +519,11 @@ export default function ExerciseLibrary() {
                 isOpen={Boolean(exerciseToDelete)}
                 title="Delete Exercise"
                 message={`Are you sure you want to delete "${exerciseToDelete?.name}"? This cannot be undone.`}
-                isLoading={deleting}
                 onConfirm={handleConfirmDelete}
                 onCancel={() => setExerciseToDelete(null)}
             />
+
+            <Toast toast={toast} onClose={() => setToast(null)} />
         </div>
     );
 }

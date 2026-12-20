@@ -50,9 +50,9 @@ export default function Landing() {
                 <h3 className="text-2xl md:text-3xl font-bold dark:text-white">Key Features</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {features.map((feature, index) => (
+                    {features.map((feature) => (
                         <div
-                            key={index}
+                            key={feature.title}
                             className="bg-gray-300 dark:bg-gray-800 p-6 rounded-2xl flex flex-col justify-center items-center transition"
                         >
                             <h4 className="font-bold text-lg mb-1 dark:text-white">{feature.title}</h4>

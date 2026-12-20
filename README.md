@@ -1,115 +1,103 @@
-# Workout-planner
+# Fitness & Workout Planner
 
-A collaborative university course project for **SW 302: User Interface Development** (Fall 2026).  
-**Fitness & Workout Planner** frontend application built with HTML5 and Tailwind CSS.
+A simple web application for **SW 302: User Interface Development (Fall 2026)** built with **React**, **Vite**, **Tailwind CSS** (installed locally, no CDN), **React Router**, **Recharts**, and a **JSON Server** mock REST API.
 
----
-
-## Member 3: Routine Builder and Active Workout Tracker
-
-### Pages Delivered
-1. **Routine Builder (Desktop)**: [`frontend/routine-builder.html`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/frontend/routine-builder.html)
-   - Desktop and tablet responsive layout for creating, reordering, and configuring routine sets, target reps, and rest intervals.
-2. **Routine Builder (Mobile)**: [`frontend/routine-builder-mobile.html`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/frontend/routine-builder-mobile.html)
-   - Dedicated 390px-first mobile view (iPhone 16 viewport) with collapsible drawer and fixed bottom navigation bar.
-3. **Active Workout Tracker (Desktop)**: [`frontend/active-workout.html`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/frontend/active-workout.html)
-   - Live workout session interface with elapsed timer, workout volume metrics, rest timer widget, and set performance tables.
-4. **Active Workout Tracker (Mobile)**: [`frontend/active-workout-mobile.html`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/frontend/active-workout-mobile.html)
-   - Ergonomic gym-mode mobile interface designed for one-handed operation with sticky top bar, 44px+ tap targets, and large checkboxes.
-
-### Setup and Build Instructions
-All Tailwind CSS styles are compiled locally via the Tailwind CLI without any external CDN dependencies.
-
-```bash
-# Navigate to the frontend directory
-cd frontend
-
-# Install dependencies (Tailwind CLI v4)
-npm install
-
-# Build compiled CSS bundle
-npm run build:css
-
-# Watch for real-time CSS changes during development
-npm run watch:css
-```
-
-The compiled CSS output is committed to [`frontend/dist/output.css`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/frontend/dist/output.css) so the pages render out-of-the-box in any browser without requiring an active build process.
-
-### Accessibility (WCAG 2.1 AA) Highlights
-- **100% Automated Axe-Core Conformance**: 0 accessibility violations across all Member 3 pages.
-- **Strict Semantic Landmarks**: `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, exactly one `<h1>` per page.
-- **Form Controls & ARIA**: Visible linked `<label for="id">` on every input; explicit `aria-label` on all icon-only buttons; `aria-current="page"` on active navigation links; `aria-expanded` and `aria-controls` on mobile drawer buttons.
-- **Accessible Timers & Tables**: Timers implement `role="timer"` with `aria-live="polite"`; set tables use real semantic HTML `<table>` elements with `<th scope="col">` and `<th scope="row">`.
-- **Keyboard Navigation & Hit Targets**: Visible focus rings (`focus-visible:ring-2`), "Skip to main content" links, and minimum 44×44px touch targets.
-
-### Documentation & Design Artifacts
-- **Figma Design File**: [Member 3 Figma Wireframes](https://www.figma.com/make/pkDZL2bwZhThEP2lX51AiD/Fitness-Planner-Wireframes?t=PWsvfZLEtGskS5ib-20&fullscreen=1)
-- **Exported Wireframes**: [`docs/wireframes/routine-builder-wireframes.png`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/wireframes/routine-builder-wireframes.png) and [`docs/wireframes/active-workout-wireframes.png`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/wireframes/active-workout-wireframes.png)
-- **Design System Summary**: [`docs/design-summary.md`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/design-summary.md)
-- **Accessibility Audit Report**: [`docs/a11y-report.md`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/a11y-report.md)
-- **Figma AI Prompts**: [`docs/figma-prompt.md`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/figma-prompt.md)
-- **Figma Links Index**: [`docs/figma-link.md`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/figma-link.md)
-- **Lighthouse / Axe Audit Artifacts**: [`docs/lighthouse/`](file:///mnt/c/Users/oa304/OneDrive/Desktop/UI%20project/docs/lighthouse/)
+Users can browse exercises, build custom workout routines, track active workouts with a live timer, and view progress charts on the dashboard.
 
 ---
 
-## Phase 3: Core React Components (SPA)
+## Team Members
+- **Abdulrahman** — Landing, Dashboard (Recharts), Profile, Navbar & Footer
+- **Marwan** — Vite + Tailwind Setup, Login, Register, Exercise Details
+- **Omar Abdelkerem** — Mock API Setup (`backend/`), API Services (`src/services/`), Exercise Library, Routine Builder, Active Workout Tracker, Accessibility & Documentation
 
-The static Phase 2 prototype has been migrated into a responsive React Single Page Application (SPA) inside `frontend-react/`, built with **Vite**, **React**, **React Router**, **Recharts**, and locally installed **Tailwind CSS v4** (no CDN).
+---
 
-### Local Setup Instructions
-```bash
-# Navigate to the React app directory
-cd frontend-react
+## Project Folder Structure
 
-# Install dependencies
-npm install
-
-# Start the local development server
-npm run dev
-
-# Build for production
-npm run build
-```
-
-### Implemented Pages & Routes
-| Route | Page Component | Key Features |
-| :--- | :--- | :--- |
-| `/` | `Landing.jsx` | Hero section, key features grid, navigation to Dashboard/Login/Register |
-| `/dashboard` | `Dashboard.jsx` | Reactive summary cards (`StatCard`), Recharts BarChart & PieChart, quick workout logger synced via `localStorage` |
-| `/exercises` | `ExerciseLibrary.jsx` | Real-time search, muscle category filters, difficulty filter, sorting, and Add/Edit/Delete exercises (`localStorage`) |
-| `/exercises/:id` | `ExerciseDetails.jsx` | Dynamic route parameter (`:id`), exercise steps, safety tips, and "Add to Custom Routine" modal with validation |
-| `/routines` | `RoutineBuilder.jsx` | Controlled routine form with client-side validation, exercise ordering, saved routines CRUD (`localStorage`), and Start Workout launch |
-| `/workout` | `ActiveWorkout.jsx` | Live elapsed timer, interactive set tables (weight/reps/done), live volume & calorie stats, `RestTimer`, and Finish Workout saving to `workoutHistory` |
-| `/profile` | `Profile.jsx` | Editable user stats with live BMI calculation, workout history list, and CSV export |
-| `/login` & `/register` | `Login.jsx`, `Register.jsx` | Controlled auth forms with client-side validation and error messages |
-| `*` | `NotFound.jsx` | Fallback 404 Not Found page |
-
-### Component Structure (`frontend-react/src/`)
 ```text
-src/
-├── components/
-│   ├── Navbar.jsx        # Responsive header, <NavLink> active states, mobile drawer, dark mode toggle
-│   ├── Footer.jsx        # Shared footer
-│   ├── StatCard.jsx      # Reusable metric card (Dashboard & Active Workout)
-│   ├── ExerciseCard.jsx  # Reusable exercise item card (Exercise Library)
-│   ├── RoutineCard.jsx   # Reusable saved routine card (Routine Builder)
-│   └── RestTimer.jsx     # Interactive countdown rest timer widget
-├── data/
-│   └── exercises.json    # Structured mock exercise dataset
-├── pages/
-│   ├── Landing.jsx
-│   ├── Dashboard.jsx
-│   ├── ExerciseLibrary.jsx
-│   ├── ExerciseDetails.jsx
-│   ├── RoutineBuilder.jsx
-│   ├── ActiveWorkout.jsx
-│   ├── Profile.jsx
-│   ├── Login.jsx
-│   ├── Register.jsx
-│   └── NotFound.jsx
-├── App.jsx               # Client-side routing and dark mode persistence
-└── main.jsx              # BrowserRouter entry point
+Workout-planner/
+├── backend/                  # Mock REST API (json-server + db.json)
+│   ├── db.json               # Mock database (exercises, routines, workouts, users)
+│   └── package.json
+├── frontend-react/           # Main React + Vite + Tailwind application (Phase 3 & 4)
+│   └── src/
+│       ├── components/       # Navbar, Footer, StatCard, ExerciseCard, RoutineCard, RestTimer, LoadingSpinner, ConfirmModal
+│       ├── pages/            # Landing, Dashboard, ExerciseLibrary, ExerciseDetails, RoutineBuilder, ActiveWorkout, Profile, Login, Register, NotFound
+│       ├── services/         # Fetch API functions (api.js, exerciseService.js, routineService.js, workoutService.js, userService.js)
+│       ├── data/             # Initial mock JSON data
+│       ├── App.jsx           # Routes and dark mode
+│       └── main.jsx          # App entry point
+├── frontend/                 # Phase 2 static HTML + local Tailwind prototype
+├── docs/                     # Wireframes, Figma links, design summary, and accessibility reports
+└── README.md
 ```
 
+---
+
+## How to Run the Project
+
+You need **two terminals**: one for the Mock API backend and one for the React frontend.
+
+### 1. Start the Mock API Server (`backend/`)
+```bash
+cd backend
+npm install
+npm start
+```
+The mock REST API will run at: **http://localhost:3001**
+
+### 2. Start the React App (`frontend-react/`)
+Open a second terminal:
+```bash
+cd frontend-react
+npm install
+npm run dev
+```
+The React app will run at: **http://localhost:5173**
+
+### Demo Login Credentials (from `backend/db.json`)
+- **Email:** `demo@fitness.com`
+- **Password:** `password123`
+
+---
+
+## Mock API Endpoints (`http://localhost:3001`)
+
+| Resource | Endpoints | Used For |
+| :--- | :--- | :--- |
+| **Exercises** | `GET /exercises`, `GET /exercises/:id`, `POST /exercises`, `PUT /exercises/:id`, `DELETE /exercises/:id` | Exercise Library & Exercise Details |
+| **Routines** | `GET /routines`, `GET /routines/:id`, `POST /routines`, `PUT /routines/:id`, `DELETE /routines/:id` | Routine Builder & Active Workout |
+| **Workouts** | `GET /workouts`, `POST /workouts`, `DELETE /workouts/:id` | Active Workout completion, Dashboard & Profile |
+| **Users** | `GET /users`, `POST /users`, `PATCH /users/:id` | Login, Register & Profile |
+
+All API calls live inside `frontend-react/src/services/` using `fetch()` with `async/await` and `response.ok` error checking:
+- `api.js` — Base URL (`http://localhost:3001`) and shared `apiRequest()` helper
+- `exerciseService.js` — `getExercises`, `getExerciseById`, `createExercise`, `updateExercise`, `deleteExercise`
+- `routineService.js` — `getRoutines`, `getRoutineById`, `createRoutine`, `updateRoutine`, `deleteRoutine`
+- `workoutService.js` — `getWorkouts`, `createWorkout`, `deleteWorkout`
+- `userService.js` — `getUsers`, `loginUser`, `registerUser`, `updateUser`
+
+---
+
+## Pages & Features
+
+| Route | Page | What It Does |
+| :--- | :--- | :--- |
+| `/` | `Landing.jsx` | Home page with hero banner and feature overview |
+| `/dashboard` | `Dashboard.jsx` | Summary cards and Recharts Bar & Pie charts |
+| `/exercises` | `ExerciseLibrary.jsx` | Fetch exercises from API, search, filter (muscle, equipment, difficulty), sort, add, edit, and delete with confirmation modal |
+| `/exercises/:id` | `ExerciseDetails.jsx` | Single exercise instructions, safety tips, and "Add to Custom Routine" modal |
+| `/routines` | `RoutineBuilder.jsx` | Create, edit, reorder, and delete custom workout routines via API with validation, loading spinner, error retry, and confirmation modal |
+| `/workout` | `ActiveWorkout.jsx` | Live workout stopwatch, rest timer, interactive set tables, live volume & calories, and Finish Workout (`POST /workouts`) |
+| `/profile` | `Profile.jsx` | Editable athlete stats, BMI calculator, workout history, and CSV export |
+| `/login`, `/register` | `Login.jsx`, `Register.jsx` | Controlled auth forms with client-side validation |
+| `*` | `NotFound.jsx` | Fallback 404 page |
+
+---
+
+## Phase 2 Static Prototype & Docs
+- **Figma Links**: [docs/figma-link.md](docs/figma-link.md)
+- **Design Summary**: [docs/design-summary.md](docs/design-summary.md)
+- **Accessibility Audit Report**: [docs/a11y-report.md](docs/a11y-report.md)
+- **Wireframes**: [docs/wireframes/routine-builder-wireframes.png](docs/wireframes/routine-builder-wireframes.png) and [docs/wireframes/active-workout-wireframes.png](docs/wireframes/active-workout-wireframes.png)

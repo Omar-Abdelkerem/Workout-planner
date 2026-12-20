@@ -6,6 +6,17 @@ Users can browse exercises, build custom workout routines, track active workouts
 
 ---
 
+## Bonus Features Implemented
+
+| Bonus Track | Implemented By | File Paths | How to Test (TA Steps) |
+| :--- | :--- | :--- | :--- |
+| **Track 2: Custom Hooks & URL State** | Omar Abdelkerem | `frontend-react/src/hooks/useDebounce.js`<br>`frontend-react/src/hooks/useLocalStorage.js`<br>`frontend-react/src/pages/ExerciseLibrary.jsx`<br>`frontend-react/src/pages/ActiveWorkout.jsx` | 1. Open `/exercises`, type in the search box, pick a category/difficulty/sort.<br>2. Watch the URL update (e.g. `/exercises?q=press&category=Chest`).<br>3. Refresh the page — all filters and search stay intact.<br>4. Switch a routine in `/workout` and refresh — `useLocalStorage` preserves the active routine. |
+| **Track 3 (Part 1): Drag-and-Drop & Optimistic UI** | Omar Abdelkerem | `frontend-react/src/components/SortableExerciseItem.jsx`<br>`frontend-react/src/components/Toast.jsx`<br>`frontend-react/src/pages/RoutineBuilder.jsx`<br>`frontend-react/src/pages/ExerciseLibrary.jsx` | 1. Open `/routines` and drag any exercise using the `⠿` handle (or focus it and press `Space` + Arrow keys) to reorder.<br>2. Add, edit, or delete an item in `/exercises` or `/routines` — UI updates immediately.<br>3. Stop the `backend/` server and try adding/editing/deleting an item — UI updates immediately, then automatically rolls back with an error toast. |
+| **Track 1 & Track 3 (Part 2)** | Abdulrahman *(in progress)* | — | — |
+| **Track 4: Testing & CI/CD** | Marwan *(in progress)* | — | — |
+
+---
+
 ## Team Members
 - **Abdulrahman** — Landing, Dashboard (Recharts), Profile, Navbar & Footer
 - **Marwan** — Vite + Tailwind Setup, Login, Register, Exercise Details
@@ -22,7 +33,8 @@ Workout-planner/
 │   └── package.json
 ├── frontend-react/           # Main React + Vite + Tailwind application (Phase 3 & 4)
 │   └── src/
-│       ├── components/       # Navbar, Footer, StatCard, ExerciseCard, RoutineCard, RestTimer, LoadingSpinner, ConfirmModal
+│       ├── components/       # Navbar, Footer, StatCard, ExerciseCard, RoutineCard, RestTimer, LoadingSpinner, ConfirmModal, Toast, SortableExerciseItem
+│       ├── hooks/            # Custom hooks (useDebounce.js, useLocalStorage.js)
 │       ├── pages/            # Landing, Dashboard, ExerciseLibrary, ExerciseDetails, RoutineBuilder, ActiveWorkout, Profile, Login, Register, NotFound
 │       ├── services/         # Fetch API functions (api.js, exerciseService.js, routineService.js, workoutService.js, userService.js)
 │       ├── data/             # Initial mock JSON data

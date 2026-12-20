@@ -1,2 +1,5 @@
 node_modules/
 frontend/node_modules/
+frontend-react/node_modules/
+frontend-react/dist/
+backend/node_modules/

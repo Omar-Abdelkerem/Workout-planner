@@ -1,0 +1,320 @@
+{
+  "exercises": [
+    {
+      "id": 1,
+      "name": "Barbell Bench Press",
+      "muscleGroup": "Chest",
+      "targetMuscles": [
+        "Chest",
+        "Shoulders",
+        "Triceps"
+      ],
+      "equipment": "Barbell",
+      "difficulty": "Intermediate",
+      "steps": [
+        "Lie back on a flat bench.",
+        "Use a medium-width grip.",
+        "Lower the bar to your chest.",
+        "Push bar back up."
+      ],
+      "tips": [
+        "Keep feet flat on floor.",
+        "Use a spotter.",
+        "Do not bounce the bar."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Barbell Squat",
+      "muscleGroup": "Legs",
+      "targetMuscles": [
+        "Quads",
+        "Glutes",
+        "Hamstrings"
+      ],
+      "equipment": "Barbell",
+      "difficulty": "Intermediate",
+      "steps": [
+        "Place the bar across your upper back.",
+        "Stand with feet shoulder-width apart.",
+        "Lower your hips until thighs are parallel to the floor.",
+        "Drive through your heels to stand up."
+      ],
+      "tips": [
+        "Keep your chest up.",
+        "Do not let your knees cave inward.",
+        "Use safety bars in the rack."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Pull-Up",
+      "muscleGroup": "Back",
+      "targetMuscles": [
+        "Lats",
+        "Biceps",
+        "Upper Back"
+      ],
+      "equipment": "Pull-up bar",
+      "difficulty": "Advanced",
+      "steps": [
+        "Grip the bar slightly wider than shoulder width.",
+        "Hang with arms fully extended.",
+        "Pull your chin above the bar.",
+        "Lower yourself back down slowly."
+      ],
+      "tips": [
+        "Avoid swinging your body.",
+        "Control the lowering phase.",
+        "Use a band for assistance if needed."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Plank",
+      "muscleGroup": "Core",
+      "targetMuscles": [
+        "Abs",
+        "Obliques",
+        "Lower Back"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "Beginner",
+      "steps": [
+        "Rest on your forearms and toes.",
+        "Keep your body in a straight line.",
+        "Tighten your core and glutes.",
+        "Hold the position."
+      ],
+      "tips": [
+        "Do not let your hips sag.",
+        "Breathe steadily.",
+        "Stop if you feel lower back pain."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Incline Dumbbell Press",
+      "muscleGroup": "Chest",
+      "targetMuscles": [
+        "Upper Chest",
+        "Shoulders",
+        "Triceps"
+      ],
+      "equipment": "Dumbbells",
+      "difficulty": "Intermediate",
+      "steps": [
+        "Set the bench to a 30-degree incline.",
+        "Hold a dumbbell in each hand at shoulder level.",
+        "Press the weights up until arms are extended.",
+        "Lower slowly back to the start."
+      ],
+      "tips": [
+        "Keep shoulder blades squeezed together.",
+        "Avoid flaring your elbows too wide."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Overhead Shoulder Press",
+      "muscleGroup": "Shoulders",
+      "targetMuscles": [
+        "Deltoids",
+        "Triceps",
+        "Upper Chest"
+      ],
+      "equipment": "Dumbbells",
+      "difficulty": "Intermediate",
+      "steps": [
+        "Sit or stand with dumbbells at ear level.",
+        "Brace your core and press overhead.",
+        "Lower slowly back to ear level."
+      ],
+      "tips": [
+        "Do not arch your lower back.",
+        "Keep wrists straight."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Dumbbell Bicep Curl",
+      "muscleGroup": "Arms",
+      "targetMuscles": [
+        "Biceps",
+        "Forearms"
+      ],
+      "equipment": "Dumbbells",
+      "difficulty": "Beginner",
+      "steps": [
+        "Stand tall holding dumbbells at your sides.",
+        "Curl the weights up toward your shoulders.",
+        "Lower back down with control."
+      ],
+      "tips": [
+        "Keep elbows close to your torso.",
+        "Avoid swinging your torso for momentum."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Tricep Rope Pushdown",
+      "muscleGroup": "Arms",
+      "targetMuscles": [
+        "Triceps"
+      ],
+      "equipment": "Cable Machine",
+      "difficulty": "Beginner",
+      "steps": [
+        "Attach a rope handle to a high cable pulley.",
+        "Keep elbows tucked at your sides.",
+        "Push the rope down and spread the ends apart at the bottom.",
+        "Return slowly to the starting position."
+      ],
+      "tips": [
+        "Keep upper arms still throughout the movement.",
+        "Focus on squeezing the triceps at the bottom."
+      ]
+    }
+  ],
+  "routines": [
+    {
+      "id": 1,
+      "name": "Push Day Hypertrophy",
+      "day": "Monday",
+      "notes": "Warm up shoulders before heavy pressing. Rest 90s on compound lifts.",
+      "exercises": [
+        {
+          "id": 101,
+          "name": "Barbell Bench Press",
+          "muscleGroup": "Chest",
+          "sets": 4,
+          "reps": 8,
+          "rest": 90
+        },
+        {
+          "id": 102,
+          "name": "Incline Dumbbell Press",
+          "muscleGroup": "Chest",
+          "sets": 3,
+          "reps": 10,
+          "rest": 75
+        },
+        {
+          "id": 103,
+          "name": "Tricep Rope Pushdown",
+          "muscleGroup": "Arms",
+          "sets": 3,
+          "reps": 12,
+          "rest": 60
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Pull Day Strength",
+      "day": "Tuesday",
+      "notes": "Control the lowering phase on every rep.",
+      "exercises": [
+        {
+          "id": 201,
+          "name": "Pull-Up",
+          "muscleGroup": "Back",
+          "sets": 4,
+          "reps": 8,
+          "rest": 90
+        },
+        {
+          "id": 202,
+          "name": "Dumbbell Bicep Curl",
+          "muscleGroup": "Arms",
+          "sets": 3,
+          "reps": 12,
+          "rest": 60
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Legs & Core Blast",
+      "day": "Thursday",
+      "notes": "Keep your core braced and knees aligned.",
+      "exercises": [
+        {
+          "id": 301,
+          "name": "Barbell Squat",
+          "muscleGroup": "Legs",
+          "sets": 4,
+          "reps": 8,
+          "rest": 120
+        },
+        {
+          "id": 302,
+          "name": "Plank",
+          "muscleGroup": "Core",
+          "sets": 3,
+          "reps": 60,
+          "rest": 45
+        }
+      ]
+    }
+  ],
+  "workouts": [
+    {
+      "id": 1,
+      "name": "Bench Press",
+      "muscle": "Chest",
+      "calories": 320,
+      "day": "Mon",
+      "duration": "40 min",
+      "date": "Dec 1"
+    },
+    {
+      "id": 2,
+      "name": "Pull Ups",
+      "muscle": "Back",
+      "calories": 280,
+      "day": "Tue",
+      "duration": "35 min",
+      "date": "Dec 2"
+    },
+    {
+      "id": 3,
+      "name": "Squats",
+      "muscle": "Legs",
+      "calories": 450,
+      "day": "Wed",
+      "duration": "45 min",
+      "date": "Dec 3"
+    },
+    {
+      "id": 4,
+      "name": "Running",
+      "muscle": "Cardio",
+      "calories": 500,
+      "day": "Thu",
+      "duration": "50 min",
+      "date": "Dec 4"
+    },
+    {
+      "id": 5,
+      "name": "Shoulder Press",
+      "muscle": "Shoulders",
+      "calories": 260,
+      "day": "Fri",
+      "duration": "30 min",
+      "date": "Dec 5"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Athlete",
+      "email": "demo@fitness.com",
+      "password": "password123",
+      "age": 22,
+      "weight": 75,
+      "height": 178,
+      "memberSince": "October 2026"
+    }
+  ]
+}

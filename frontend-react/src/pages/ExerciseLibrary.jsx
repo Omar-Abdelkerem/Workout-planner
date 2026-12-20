@@ -1,80 +1,214 @@
 import { useState, useEffect } from "react";
-import initialExercises from "../data/exercises.json";
+import { useSearchParams } from "react-router-dom";
 import ExerciseCard from "../components/ExerciseCard";
+import LoadingSpinner from "../components/LoadingSpinner";
+import ConfirmModal from "../components/ConfirmModal";
+import Toast from "../components/Toast";
+import { useDebounce } from "../hooks/useDebounce";
+import {
+    getExercises,
+    createExercise,
+    updateExercise,
+    deleteExercise,
+} from "../services/exerciseService";
 
 const CATEGORIES = ["All", "Chest", "Back", "Legs", "Core", "Shoulders", "Arms"];
 const DIFFICULTIES = ["All", "Beginner", "Intermediate", "Advanced"];
 
 export default function ExerciseLibrary() {
-    const [exercises, setExercises] = useState(() => {
-        const saved = localStorage.getItem("exercisesList");
-        return saved ? JSON.parse(saved) : initialExercises;
-    });
+    const [searchParams, setSearchParams] = useSearchParams();
 
-    const [search, setSearch] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState("All");
-    const [selectedDifficulty, setSelectedDifficulty] = useState("All");
-    const [sortBy, setSortBy] = useState("name-asc");
+    const [exercises, setExercises] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [toast, setToast] = useState(null);
 
-    // Simple Add / Edit form state
+    // Search, filter, and sort state initialized from URL query params
+    const [search, setSearch] = useState(() => searchParams.get("q") || "");
+    const [selectedCategory, setSelectedCategory] = useState(
+        () => searchParams.get("category") || "All"
+    );
+    const [selectedDifficulty, setSelectedDifficulty] = useState(
+        () => searchParams.get("difficulty") || "All"
+    );
+    const [selectedEquipment, setSelectedEquipment] = useState(
+        () => searchParams.get("equipment") || "All"
+    );
+    const [sortBy, setSortBy] = useState(() => searchParams.get("sort") || "name-asc");
+
+    // Debounced search query (waits 300ms after typing stops)
+    const debouncedSearch = useDebounce(search, 300);
+
+    // Add / Edit form state
     const [showForm, setShowForm] = useState(false);
-    const [editingId, setEditingId] = useState(null);
+    const [editingExercise, setEditingExercise] = useState(null);
     const [name, setName] = useState("");
     const [muscleGroup, setMuscleGroup] = useState("Chest");
     const [equipment, setEquipment] = useState("Barbell");
     const [difficulty, setDifficulty] = useState("Intermediate");
-    const [formError, setFormError] = useState("");
+    const [formErrors, setFormErrors] = useState({});
+
+    // Delete confirmation modal state
+    const [exerciseToDelete, setExerciseToDelete] = useState(null);
+
+    const fetchExercises = async () => {
+        try {
+            const data = await getExercises();
+            setExercises(data);
+            localStorage.setItem("exercisesList", JSON.stringify(data));
+        } catch (err) {
+            setError(
+                err.message ||
+                    "Could not load exercises. Make sure the mock API server is running on port 3001."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleRetry = () => {
+        setLoading(true);
+        setError("");
+        fetchExercises();
+    };
 
     useEffect(() => {
-        localStorage.setItem("exercisesList", JSON.stringify(exercises));
-    }, [exercises]);
+        fetchExercises();
+    }, []);
+
+    // Keep active filters and search synced in the browser URL
+    useEffect(() => {
+        const nextParams = {};
+        if (debouncedSearch.trim()) nextParams.q = debouncedSearch.trim();
+        if (selectedCategory !== "All") nextParams.category = selectedCategory;
+        if (selectedDifficulty !== "All") nextParams.difficulty = selectedDifficulty;
+        if (selectedEquipment !== "All") nextParams.equipment = selectedEquipment;
+        if (sortBy !== "name-asc") nextParams.sort = sortBy;
+
+        setSearchParams(nextParams, { replace: true });
+    }, [
+        debouncedSearch,
+        selectedCategory,
+        selectedDifficulty,
+        selectedEquipment,
+        sortBy,
+        setSearchParams,
+    ]);
+
+    const equipmentOptions = [
+        "All",
+        ...Array.from(new Set(exercises.map((ex) => ex.equipment).filter(Boolean))),
+    ];
 
     const openAddForm = () => {
-        setEditingId(null);
+        setEditingExercise(null);
         setName("");
         setMuscleGroup("Chest");
         setEquipment("Barbell");
         setDifficulty("Intermediate");
-        setFormError("");
+        setFormErrors({});
         setShowForm(true);
     };
 
     const handleEdit = (exercise) => {
-        setEditingId(exercise.id);
+        setEditingExercise(exercise);
         setName(exercise.name);
         setMuscleGroup(exercise.muscleGroup);
         setEquipment(exercise.equipment);
         setDifficulty(exercise.difficulty);
-        setFormError("");
+        setFormErrors({});
         setShowForm(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    const handleDelete = (id) => {
-        setExercises(exercises.filter((ex) => ex.id !== id));
+    const handleRequestDelete = (id) => {
+        const target = exercises.find((ex) => ex.id === id);
+        if (target) setExerciseToDelete(target);
     };
 
-    const handleFormSubmit = (e) => {
-        e.preventDefault();
+    // Optimistic Delete with automatic rollback on API failure
+    const handleConfirmDelete = async () => {
+        if (!exerciseToDelete) return;
+
+        const target = exerciseToDelete;
+        const previousExercises = exercises;
+        const optimisticList = exercises.filter((ex) => ex.id !== target.id);
+
+        setExerciseToDelete(null);
+        setExercises(optimisticList);
+        localStorage.setItem("exercisesList", JSON.stringify(optimisticList));
+
+        try {
+            await deleteExercise(target.id);
+            setToast({ type: "success", message: `Deleted "${target.name}".` });
+        } catch {
+            // Roll back UI to previous state if the API fails
+            setExercises(previousExercises);
+            localStorage.setItem("exercisesList", JSON.stringify(previousExercises));
+            setToast({
+                type: "error",
+                message: `Failed to delete "${target.name}" — change rolled back.`,
+            });
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
         if (!name.trim()) {
-            setFormError("Exercise name is required.");
-            return;
-        }
-        if (!equipment.trim()) {
-            setFormError("Equipment is required.");
-            return;
+            newErrors.name = "Exercise name is required.";
+        } else if (name.trim().length < 2) {
+            newErrors.name = "Exercise name must be at least 2 characters.";
         }
 
-        if (editingId) {
-            setExercises(
-                exercises.map((ex) =>
-                    ex.id === editingId
-                        ? { ...ex, name: name.trim(), muscleGroup, equipment: equipment.trim(), difficulty }
-                        : ex
-                )
+        if (!equipment.trim()) {
+            newErrors.equipment = "Equipment is required.";
+        }
+        return newErrors;
+    };
+
+    // Optimistic Create / Update with automatic rollback on API failure
+    const handleFormSubmit = async (e) => {
+        e.preventDefault();
+        const newErrors = validateForm();
+        setFormErrors(newErrors);
+        if (Object.keys(newErrors).length > 0) return;
+
+        const previousExercises = exercises;
+
+        if (editingExercise) {
+            const updatedPayload = {
+                ...editingExercise,
+                name: name.trim(),
+                muscleGroup,
+                equipment: equipment.trim(),
+                difficulty,
+            };
+
+            const optimisticList = exercises.map((ex) =>
+                ex.id === editingExercise.id ? updatedPayload : ex
             );
+            setExercises(optimisticList);
+            localStorage.setItem("exercisesList", JSON.stringify(optimisticList));
+            setShowForm(false);
+            setEditingExercise(null);
+
+            try {
+                const saved = await updateExercise(updatedPayload.id, updatedPayload);
+                setExercises((current) =>
+                    current.map((ex) => (ex.id === saved.id ? saved : ex))
+                );
+                setToast({ type: "success", message: `Updated "${saved.name}".` });
+            } catch {
+                setExercises(previousExercises);
+                localStorage.setItem("exercisesList", JSON.stringify(previousExercises));
+                setToast({
+                    type: "error",
+                    message: `Failed to update "${updatedPayload.name}" — change rolled back.`,
+                });
+            }
         } else {
-            const newExercise = {
-                id: Date.now(),
+            const tempId = Date.now();
+            const newPayload = {
                 name: name.trim(),
                 muscleGroup,
                 targetMuscles: [muscleGroup],
@@ -83,23 +217,54 @@ export default function ExerciseLibrary() {
                 steps: ["Warm up before starting.", "Perform controlled reps with proper form."],
                 tips: ["Keep your core engaged and breathe steadily."],
             };
-            setExercises([newExercise, ...exercises]);
-        }
 
-        setShowForm(false);
-        setFormError("");
+            const optimisticItem = { id: tempId, ...newPayload };
+            const optimisticList = [optimisticItem, ...exercises];
+            setExercises(optimisticList);
+            localStorage.setItem("exercisesList", JSON.stringify(optimisticList));
+            setShowForm(false);
+
+            try {
+                const created = await createExercise(newPayload);
+                setExercises((current) => {
+                    const synced = current.map((ex) => (ex.id === tempId ? created : ex));
+                    localStorage.setItem("exercisesList", JSON.stringify(synced));
+                    return synced;
+                });
+                setToast({ type: "success", message: `Added "${created.name}" to the library.` });
+            } catch {
+                setExercises(previousExercises);
+                localStorage.setItem("exercisesList", JSON.stringify(previousExercises));
+                setToast({
+                    type: "error",
+                    message: `Failed to add "${newPayload.name}" — change rolled back.`,
+                });
+            }
+        }
     };
 
-    // Filter and sort list
+    const clearFilters = () => {
+        setSearch("");
+        setSelectedCategory("All");
+        setSelectedDifficulty("All");
+        setSelectedEquipment("All");
+        setSortBy("name-asc");
+    };
+
     const filteredExercises = exercises
         .filter((ex) => {
+            const query = debouncedSearch.toLowerCase();
             const matchesSearch =
-                ex.name.toLowerCase().includes(search.toLowerCase()) ||
-                ex.muscleGroup.toLowerCase().includes(search.toLowerCase()) ||
-                ex.equipment.toLowerCase().includes(search.toLowerCase());
-            const matchesCategory = selectedCategory === "All" || ex.muscleGroup === selectedCategory;
-            const matchesDifficulty = selectedDifficulty === "All" || ex.difficulty === selectedDifficulty;
-            return matchesSearch && matchesCategory && matchesDifficulty;
+                ex.name.toLowerCase().includes(query) ||
+                ex.muscleGroup.toLowerCase().includes(query) ||
+                ex.equipment.toLowerCase().includes(query);
+            const matchesCategory =
+                selectedCategory === "All" || ex.muscleGroup === selectedCategory;
+            const matchesDifficulty =
+                selectedDifficulty === "All" || ex.difficulty === selectedDifficulty;
+            const matchesEquipment =
+                selectedEquipment === "All" || ex.equipment === selectedEquipment;
+            return matchesSearch && matchesCategory && matchesDifficulty && matchesEquipment;
         })
         .sort((a, b) => {
             if (sortBy === "name-asc") return a.name.localeCompare(b.name);
@@ -115,7 +280,7 @@ export default function ExerciseLibrary() {
                         Exercise Library
                     </h1>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Search, filter, sort, and manage your exercises.
+                        Search, filter, sort, and manage exercises. Active filters stay synced in the URL.
                     </p>
                 </div>
 
@@ -128,7 +293,23 @@ export default function ExerciseLibrary() {
                 </button>
             </div>
 
-            {/* Simple Add / Edit Form */}
+            {error && (
+                <div
+                    role="alert"
+                    className="bg-red-100 dark:bg-red-900/60 text-red-900 dark:text-red-100 px-4 py-3 rounded-xl text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                    <span>{error}</span>
+                    <button
+                        type="button"
+                        onClick={handleRetry}
+                        className="bg-red-800 hover:bg-red-900 text-white px-4 py-1.5 rounded-full text-xs font-semibold transition self-start sm:self-auto"
+                    >
+                        Retry
+                    </button>
+                </div>
+            )}
+
+            {/* Add / Edit Exercise Form */}
             {showForm && (
                 <form
                     onSubmit={handleFormSubmit}
@@ -136,14 +317,8 @@ export default function ExerciseLibrary() {
                     className="bg-gray-300 dark:bg-gray-800 p-6 rounded-2xl space-y-4 shadow-sm"
                 >
                     <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                        {editingId ? "Edit Exercise" : "Add New Exercise"}
+                        {editingExercise ? "Edit Exercise" : "Add New Exercise"}
                     </h2>
-
-                    {formError && (
-                        <p role="alert" className="text-red-700 dark:text-red-400 text-xs font-semibold">
-                            {formError}
-                        </p>
-                    )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
@@ -156,8 +331,14 @@ export default function ExerciseLibrary() {
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder="e.g., Dumbbell Curl"
-                                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white border border-gray-400 dark:border-gray-600"
+                                aria-invalid={formErrors.name ? "true" : "false"}
+                                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white border border-gray-400 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-800"
                             />
+                            {formErrors.name && (
+                                <p role="alert" className="text-red-700 dark:text-red-400 text-xs font-medium mt-1">
+                                    {formErrors.name}
+                                </p>
+                            )}
                         </div>
 
                         <div>
@@ -187,9 +368,15 @@ export default function ExerciseLibrary() {
                                 type="text"
                                 value={equipment}
                                 onChange={(e) => setEquipment(e.target.value)}
-                                placeholder="e.g., Dumbbell"
-                                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white border border-gray-400 dark:border-gray-600"
+                                placeholder="e.g., Dumbbells"
+                                aria-invalid={formErrors.equipment ? "true" : "false"}
+                                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white border border-gray-400 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-800"
                             />
+                            {formErrors.equipment && (
+                                <p role="alert" className="text-red-700 dark:text-red-400 text-xs font-medium mt-1">
+                                    {formErrors.equipment}
+                                </p>
+                            )}
                         </div>
 
                         <div>
@@ -223,13 +410,13 @@ export default function ExerciseLibrary() {
                             type="submit"
                             className="bg-gray-800 hover:bg-black text-white dark:bg-gray-200 dark:text-black px-5 py-2 rounded-full text-xs font-semibold transition"
                         >
-                            {editingId ? "Update" : "Add"}
+                            {editingExercise ? "Update" : "Add"}
                         </button>
                     </div>
                 </form>
             )}
 
-            {/* Search, Difficulty Filter, and Sort */}
+            {/* Search, Filters, and Sort */}
             <div className="flex flex-wrap items-center gap-3">
                 <input
                     type="text"
@@ -239,6 +426,19 @@ export default function ExerciseLibrary() {
                     placeholder="🔍 Search by name, muscle, or equipment..."
                     className="flex-1 min-w-[220px] bg-gray-300 dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-600 dark:placeholder-gray-400 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-600"
                 />
+
+                <select
+                    aria-label="Filter by equipment"
+                    value={selectedEquipment}
+                    onChange={(e) => setSelectedEquipment(e.target.value)}
+                    className="bg-gray-300 dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl px-4 py-2.5 text-sm font-medium"
+                >
+                    {equipmentOptions.map((item) => (
+                        <option key={item} value={item}>
+                            Equipment: {item}
+                        </option>
+                    ))}
+                </select>
 
                 <select
                     aria-label="Filter by difficulty"
@@ -283,11 +483,25 @@ export default function ExerciseLibrary() {
                 ))}
             </div>
 
-            {/* Exercise Grid */}
-            {filteredExercises.length === 0 ? (
-                <p className="text-center text-gray-600 dark:text-gray-400 py-10">
-                    No exercises match your search or filters.
-                </p>
+            {/* Exercise Grid / Loading / Empty State */}
+            {loading ? (
+                <LoadingSpinner message="Loading exercises..." />
+            ) : filteredExercises.length === 0 ? (
+                <div className="bg-gray-200 dark:bg-gray-800 rounded-2xl p-10 text-center space-y-3">
+                    <p className="text-base font-semibold text-gray-800 dark:text-gray-200">
+                        No exercises found
+                    </p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Try adjusting your search or filter selections.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="bg-gray-800 hover:bg-black text-white dark:bg-gray-200 dark:text-black px-5 py-2 rounded-full text-xs font-semibold transition"
+                    >
+                        Clear Filters
+                    </button>
+                </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {filteredExercises.map((exercise) => (
@@ -295,11 +509,21 @@ export default function ExerciseLibrary() {
                             key={exercise.id}
                             exercise={exercise}
                             onEdit={handleEdit}
-                            onDelete={handleDelete}
+                            onDelete={handleRequestDelete}
                         />
                     ))}
                 </div>
             )}
+
+            <ConfirmModal
+                isOpen={Boolean(exerciseToDelete)}
+                title="Delete Exercise"
+                message={`Are you sure you want to delete "${exerciseToDelete?.name}"? This cannot be undone.`}
+                onConfirm={handleConfirmDelete}
+                onCancel={() => setExerciseToDelete(null)}
+            />
+
+            <Toast toast={toast} onClose={() => setToast(null)} />
         </div>
     );
 }
